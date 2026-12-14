@@ -19,15 +19,22 @@ alter table public.repair_note_photos enable row level security;
 -- 기존의 anon 허용 정책(있다면)을 모두 제거합니다. 정책이 없으면 기본이 "거부"입니다.
 do $$
 declare
-  target record;
+  target_table text;
+  policy_name text;
+  policy_rows text[];
 begin
-  for target in
-    select schemaname, tablename, policyname
-    from pg_policies
+  for target_table in
+    select distinct tablename from pg_policies
     where schemaname = 'public'
       and tablename in ('repair_notes', 'repair_note_photos')
   loop
-    execute format('drop policy %I on %I.%I', target.policyname, target.schemaname, target.tablename);
+    select coalesce(array_agg(policyname), '{}'::text[]) into policy_rows
+    from pg_policies
+    where schemaname = 'public' and tablename = target_table;
+
+    foreach policy_name in array policy_rows loop
+      execute format('drop policy %I on public.%I', policy_name, target_table);
+    end loop;
   end loop;
 end $$;
 
