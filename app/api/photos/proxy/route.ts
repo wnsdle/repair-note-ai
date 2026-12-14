@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { requireAuth } from "@/lib/require-auth";
 
 export const runtime = "nodejs";
 const BUCKET = "repair-note-photos";
 const SIGNED_URL_SECONDS = 60 * 60;
 
 export async function GET(request: NextRequest) {
+  const unauthorized = requireAuth(request);
+  if (unauthorized) return unauthorized;
   const path = new URL(request.url).searchParams.get("path");
   if (!path) return new NextResponse("Storage path is required", { status: 400 });
 

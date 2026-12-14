@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+build/
+
+# 환경변수 (예시 파일만 커밋)
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+!.env.example
+
+.vercel
+*.log
+.DS_Store

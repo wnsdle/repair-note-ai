@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { requireAuth } from "@/lib/require-auth";
 
 export const runtime = "nodejs";
 const BUCKET = "repair-note-photos";
@@ -9,6 +10,8 @@ function safeFileName(name: string) {
 }
 
 export async function POST(request: NextRequest) {
+  const unauthorized = requireAuth(request);
+  if (unauthorized) return unauthorized;
   try {
     const supabase = getSupabaseAdmin();
     const formData = await request.formData();
