@@ -29,3 +29,6 @@ begin
     execute 'grant execute on function public.repair_note_order_ids(text[]) to service_role';
   end if;
 end $$;
+
+-- 새 함수를 PostgREST(자동 API)가 바로 인식하도록 스키마 캐시를 새로 고칩니다.
+notify pgrst, 'reload schema';
