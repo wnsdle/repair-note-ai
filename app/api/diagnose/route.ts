@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import { searchInternalNotes } from "@/lib/note-search";
 import { getAiDiagnosis } from "@/lib/gemini-diagnose";
+import { requireAuth } from "@/lib/require-auth";
 
 export const runtime = "nodejs";
 export const maxDuration = 30; // Hobby 플랜 기준 최대 60초까지 가능. 여유 있게 30초로 설정.
 
 export async function POST(request: Request) {
+  const unauthorized = requireAuth(request);
+  if (unauthorized) return unauthorized;
   try {
     const body = await request.json();
     const query = typeof body.query === "string" ? body.query.trim() : "";

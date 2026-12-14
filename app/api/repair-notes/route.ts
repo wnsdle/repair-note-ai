@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getEmbedding, buildEmbeddingSource } from "@/lib/gemini-embedding";
+import { requireAuth } from "@/lib/require-auth";
 
 export const runtime = "nodejs";
 const PHOTO_BUCKET = "repair-note-photos";
@@ -49,6 +50,8 @@ async function addSignedPhotoUrls(supabase: ReturnType<typeof getSupabaseAdmin>,
 }
 
 export async function GET(request: Request) {
+  const unauthorized = requireAuth(request);
+  if (unauthorized) return unauthorized;
   try {
     const { searchParams } = new URL(request.url);
     const requestedLimit = Number(searchParams.get("limit") || "20");
@@ -82,6 +85,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const unauthorized = requireAuth(request);
+  if (unauthorized) return unauthorized;
   try {
     const body = await request.json(); const { symptom, note } = await buildNoteFields(body);
     if (!symptom) return NextResponse.json({ error: "증상을 입력해주세요." }, { status: 400 });
@@ -91,6 +96,8 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const unauthorized = requireAuth(request);
+  if (unauthorized) return unauthorized;
   try {
     const body = await request.json(); const id = clean(body.id);
     if (!id) return NextResponse.json({ error: "수정할 기록의 id가 전달되지 않았습니다." }, { status: 400 });
@@ -102,6 +109,8 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const unauthorized = requireAuth(request);
+  if (unauthorized) return unauthorized;
   try {
     const body = await request.json(); const id = clean(body.id);
     if (!id) return NextResponse.json({ error: "삭제할 기록의 id가 전달되지 않았습니다." }, { status: 400 });

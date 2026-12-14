@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { parseVoiceText } from "@/lib/gemini-parse";
+import { requireAuth } from "@/lib/require-auth";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
 export async function POST(request: Request) {
+  const unauthorized = requireAuth(request);
+  if (unauthorized) return unauthorized;
   try {
     const body = await request.json();
     const text = typeof body?.text === "string" ? body.text : "";
